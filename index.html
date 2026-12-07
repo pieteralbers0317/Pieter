@@ -1,0 +1,635 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Verken onderzoeken over AI, leren en toetsen in het hbo.">
+<title>Expeditie · Onderwijs van de Toekomst</title>
+<style>
+:root{color-scheme:light;--ink:#172e29;--muted:#405952;--paper:#f7f4e9;--line:#d8dccd;--white:#fffdf6}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:1rem/1.6 system-ui,sans-serif}
+a{color:inherit;text-underline-offset:.2em}
+a:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid #92512e;outline-offset:4px}
+.wrap{width:min(1160px,calc(100% - 56px));margin-inline:auto}
+.bar{border-bottom:1px solid var(--line);background:#fffdf6}
+.bar-inner{min-height:70px;display:flex;align-items:center;justify-content:space-between;gap:14px}
+.brand{font-weight:780;text-decoration:none;letter-spacing:-.03em;display:flex;align-items:center;gap:10px}
+.brand span{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#213e34;color:#f7d88e;font-size:1.15rem}
+nav{display:flex;gap:22px;font-size:.95rem;font-weight:650}
+nav a{text-decoration:none;padding:8px 0}
+nav a[aria-current]{box-shadow:inset 0 -2px #427260}
+.hero{padding:42px 0 25px;display:flex;justify-content:space-between;align-items:end;gap:24px}
+h1,h2,h3,p{margin:0}
+h1,h2{font-family:Georgia,serif;font-weight:normal;line-height:1.04;letter-spacing:-.045em}
+h1{font-size:clamp(2.6rem,6.6vw,5.25rem)}
+h2{font-size:clamp(1.7rem,3.8vw,2.4rem)}
+.hero p,.intro{color:var(--muted);max-width:49ch;margin-top:12px}
+.counter{border:1px solid #cdd8c9;padding:7px 13px;border-radius:30px;font-size:.9rem;white-space:nowrap;color:#324d43;background:#eff3e8}
+.map{position:relative;isolation:isolate;width:100%;aspect-ratio:2.08;border:1px solid #80a99e;border-radius:24px;overflow:hidden;background:#bedbd3;box-shadow:0 12px 30px #213e341a}
+canvas{display:block;width:100%;height:100%;position:absolute;inset:0;z-index:-1}
+.pin{position:absolute;left:var(--x);top:var(--y);transform:translate(-50%,-50%);display:flex;align-items:center;gap:8px;padding:7px 12px 7px 8px;border:1px solid #315049;border-radius:14px;background:#fffdf2;color:var(--ink);box-shadow:0 5px 0 #24473d,0 8px 11px #274f4335;text-decoration:none;font-size:clamp(.8rem,1.35vw,1.05rem);font-weight:760;white-space:nowrap;transition:transform .18s,background .18s}
+.pin:hover{background:#ffefd0;transform:translate(-50%,calc(-50% - 4px))}
+.pin-icon,.badge{display:grid;place-items:center;flex:none;width:32px;height:32px;border-radius:9px;background:var(--accent);font-size:1.2rem;font-weight:700}
+.seen{color:#267055;font-size:.85em}
+.below{margin-top:28px;display:grid;grid-template-columns:1fr auto;align-items:center;gap:20px;padding:20px 24px;border:1px solid var(--line);border-radius:16px;background:#f0f1e4}
+.below p{color:var(--muted)}
+.button{display:inline-block;background:#224b3b;color:white;border:1px solid #224b3b;border-radius:10px;text-decoration:none;font-weight:680;padding:9px 14px;white-space:nowrap}
+.button:hover{background:#386451}
+.page{max-width:960px;margin:0 auto;padding-top:30px}
+.crumb{display:inline-block;margin-bottom:19px;color:#35594b;font-weight:650}
+.title{background:color-mix(in srgb,var(--accent,#99c4ad) 37%,#fffdf6);padding:clamp(24px,5vw,52px);border:1px solid var(--line);border-radius:24px}
+.title .badge{margin-bottom:18px;width:43px;height:43px}
+.title h1{font-size:clamp(2.3rem,5.4vw,4.35rem)}
+.title p{margin-top:12px;font-size:1.12rem}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-block:18px 26px}
+.card{background:var(--white);border:1px solid var(--line);border-radius:16px;padding:22px}
+.card h2{margin-bottom:10px}
+.notes{margin:0 0 26px;background:#e8eee1;border-radius:12px;padding:14px 18px;color:#324f43}
+.studies h2,.related h2{margin-bottom:13px}
+details{border:1px solid var(--line);border-radius:12px;background:var(--white);margin-bottom:10px}
+summary{padding:14px 18px;font-weight:740;cursor:pointer}
+details .body{padding:0 18px 16px}
+.original{display:inline-block;margin-top:12px;color:#255b45;font-weight:650}
+.related{margin-top:27px}
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.chips a{border:1px solid var(--line);background:white;border-radius:10px;padding:6px 12px;font-weight:650}
+.search{width:min(100%,520px);margin:18px 0 9px;padding:12px 14px;border:1px solid #8e9f91;border-radius:10px;background:var(--white);color:var(--ink);font:inherit}
+#results{margin-top:14px}
+.result{display:grid;gap:3px;padding:14px 16px;margin:9px 0;background:var(--white);border:1px solid var(--line);border-radius:12px}
+.result small{color:var(--muted);font-size:.875rem}
+.result a{font-weight:730}
+footer.wrap{color:var(--muted);margin:27px auto 0;padding:16px 0 24px;border-top:1px solid var(--line);font-size:.9rem}
+@media(max-width:720px){
+.wrap{width:calc(100% - 30px)}.hero{align-items:start;flex-direction:column;gap:10px;padding-top:26px}.bar-inner{min-height:61px}nav{gap:12px;font-size:.88rem}.brand{font-size:.9rem;gap:6px}.brand span{width:26px;height:26px}.map{aspect-ratio:auto;height:650px;border-radius:18px}.pin{left:var(--mx);top:var(--my);font-size:.88rem;padding:5px 8px;gap:5px}.pin-icon{width:27px;height:27px}.below,.cards{grid-template-columns:1fr}.below .button{justify-self:start}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+:root{--paper:#f5f4eb;--ink:#172e29;--white:#fffdf6}
+.skip{position:fixed;z-index:10;left:1rem;top:1rem;transform:translateY(-200%);background:var(--ink);color:#fff;padding:.65rem 1rem;border-radius:8px}
+.skip:focus{transform:none}
+.eyebrow{font-size:.875rem;letter-spacing:.13em;font-weight:780;color:#37594d;margin-bottom:.6rem}
+.hero{padding-top:36px}
+.hero h1{font-size:clamp(3rem,7.2vw,6rem)}
+.hero .counter{align-self:end}
+.map{border-radius:29px}
+.pin{box-shadow:0 4px 0 #24473d,0 8px 14px #274f4335}
+.pin:hover,.pin:focus-visible{z-index:2}
+.pin-hint{position:absolute;top:calc(100% + 10px);left:50%;width:205px;transform:translateX(-50%);white-space:normal;visibility:hidden;opacity:0;pointer-events:none;background:#203d34;color:#fffdf2;padding:.65rem .8rem;border-radius:10px;font-size:.875rem;font-weight:550;line-height:1.4;box-shadow:0 4px 14px #172e2933;transition:opacity .15s}
+.pin:hover .pin-hint,.pin:focus-visible .pin-hint{visibility:visible;opacity:1}
+.illustrated-steps{margin-top:30px;padding:24px;border:1px solid var(--line);border-radius:17px;background:#fffdf6}
+.step-controls,.options{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.step,.options button{border:1px solid #718a7b;border-radius:11px;background:#fffdf6;color:var(--ink);padding:.55rem .75rem;cursor:pointer;font:inherit;font-weight:660;text-align:left}
+.step:hover,.options button:hover{background:#e8eee1}
+.step:focus-visible,.options button:focus-visible{outline:3px solid #92512e;outline-offset:3px}
+.step[aria-pressed=true],.options button[aria-pressed=true]{background:#244a3b;color:white;border-color:#244a3b}
+.step span{display:inline-grid;place-items:center;background:#e8d2a4;color:var(--ink);width:1.45rem;height:1.45rem;border-radius:50%;margin-right:4px}
+.step-content a,.finding a,.source{font-size:.9rem;font-weight:650;color:#265344}
+.findings h2,.practice h2,.exercise h2{margin-bottom:12px}
+.findings-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:15px 0}
+.finding{border-top:5px solid var(--accent)}
+.finding h3,.notes h3{margin-bottom:6px;line-height:1.3}
+.finding a{display:inline-block;margin-top:8px}
+.notes p+p{margin-top:8px}
+.practice,.exercise,.studies{margin-block:16px}
+.actions{margin:.5rem 0 0;padding-left:1.4rem}
+.actions li+li{margin-top:.45rem}
+.exercise{background:color-mix(in srgb,var(--accent,#99c4ad) 32%,#fffdf6);padding:clamp(18px,4vw,36px);border:1px solid var(--line);border-radius:19px}
+.options{flex-direction:column;align-items:stretch}
+.feedback:empty{display:none}
+.feedback{border-left:3px solid #31584a;padding:8px 12px;background:#fffdf6;border-radius:5px}
+.page{animation:appear .24s ease-out}
+@keyframes appear{from{opacity:.55;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+.result .source{justify-self:start}
+@media(max-width:720px){.hero .counter{align-self:start}.findings-grid{grid-template-columns:1fr}.illustrated-steps{padding:18px}.pin-hint{width:160px}.map{border-radius:18px}}
+@media(prefers-reduced-motion:reduce){.page{animation:none}}
+
+/* The book forest shares each destination’s coordinates and accent color. */
+.forest-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 11px;color:var(--muted)}
+.motion-control{font:650 .875rem system-ui;color:var(--ink);border:1px solid #798e80;background:var(--white);border-radius:8px;padding:8px 11px;cursor:pointer;white-space:nowrap}
+.motion-control:focus-visible,.hanging-book:focus-visible{outline:3px solid #92512e;outline-offset:3px}
+.book-tree{position:absolute;left:var(--x);top:var(--y);width:96px;height:80px;transform:translate(-50%,-88%);pointer-events:none}
+.tree-shadow{position:absolute;bottom:2px;left:21px;width:59px;height:12px;background:#1f463a44;border-radius:50%}
+.tree-crown{position:absolute;inset:0;transform-origin:49% 94%;animation:tree-sway 5.2s ease-in-out infinite;animation-delay:var(--delay)}
+.tree-trunk{position:absolute;left:44px;bottom:5px;width:12px;height:56px;background:linear-gradient(90deg,#6a4b34,#a6774b 52%,#745336);border-radius:85% 20% 27% 32%;transform:rotate(5deg)}
+.tree-trunk::before,.tree-trunk::after{content:"";position:absolute;background:#775338;width:6px;height:27px;border-radius:5px;bottom:24px;transform-origin:bottom}
+.tree-trunk::before{transform:rotate(-45deg)}
+.tree-trunk::after{transform:rotate(47deg)}
+.leaves,.leaves i{position:absolute;border-radius:47% 54% 46% 52%;box-shadow:inset 0 -7px #173a3030}
+.leaves{background:radial-gradient(ellipse at 38% 24%,#86a968,#39674c 72%);left:20px;top:3px;width:56px;height:42px}
+.leaves i:nth-child(1){background:#548257;width:34px;height:30px;left:-12px;top:15px}
+.leaves i:nth-child(2){background:#6b9762;width:35px;height:32px;right:-11px;top:11px}
+.leaves i:nth-child(3){background:#91ab69;width:26px;height:20px;left:14px;top:-3px}
+.hanging-book{position:absolute;z-index:1;pointer-events:auto;top:19px;right:-4px;width:32px;height:38px;display:grid;place-items:center;cursor:pointer;border:2px solid #463c2a;border-left-width:5px;border-bottom:5px solid #f8eed3;border-radius:3px 6px 6px 3px;background:var(--accent);box-shadow:1px 2px 0 #453b27;color:#25382b;font:800 17px Georgia;transform-origin:top;animation:book-swing 3.4s ease-in-out infinite;animation-delay:var(--delay)}
+.hanging-book::before{position:absolute;content:"";left:50%;bottom:100%;height:13px;border-left:2px solid #5b4531}
+.hanging-book:hover,.hanging-book[aria-pressed=true]{background:#fff0bd;box-shadow:0 0 0 4px #fff3ccad}
+.book-tree:focus-within,.book-tree:hover{z-index:3}
+.book-tree:focus-within .tree-crown,.book-tree:hover .tree-crown,.hanging-book:focus-visible,.hanging-book:hover{animation-play-state:paused}
+.paper-flake{position:absolute;z-index:2;right:7px;top:53px;width:9px;height:12px;border-radius:1px;background:repeating-linear-gradient(#fff8dd 0 3px,#c3ad78 3px 4px);border:1px solid #d5bd85;opacity:0;animation:paper-fall 6.7s linear infinite;animation-delay:var(--delay)}
+.paper-flake.second{right:12px;animation-delay:calc(var(--delay) - 2.4s);animation-duration:8.2s}
+@keyframes tree-sway{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}}
+@keyframes book-swing{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(8deg)}}
+@keyframes paper-fall{0%,42%,100%{opacity:0}47%{opacity:1;transform:translate(0,0) rotate(-8deg)}66%{opacity:1;transform:translate(20px,29px) rotate(34deg)}84%{opacity:0;transform:translate(2px,56px) rotate(94deg)}}
+.resting .tree-crown,.resting .hanging-book,.resting .paper-flake{animation-play-state:paused}
+.book-note:not([hidden]){display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:12px;padding:16px 20px;background:#fff2cd;border:1px solid #c5aa70;border-radius:15px}
+.note-label{color:#5d4a2d;font-size:.875rem;font-weight:750;margin-bottom:3px}
+@media(max-width:720px){.map{height:840px}.book-tree{left:var(--mx);top:var(--my)}.forest-toolbar{align-items:flex-start;flex-wrap:wrap}.book-note:not([hidden]){align-items:flex-start;flex-direction:column}}
+@media(prefers-reduced-motion:reduce){.tree-crown,.hanging-book,.paper-flake{animation:none}.motion-control{display:none}}
+
+.map{background:linear-gradient(135deg,#a8cdc4,#c0dfd4 55%,#97c2bc)}
+.sea-motion,.sky-motion{position:absolute;inset:0;pointer-events:none}
+.sea-motion{z-index:-2}
+.sky-motion{z-index:-1}
+.sea-motion::before,.sea-motion::after{content:"";position:absolute;inset:-72px;background-image:radial-gradient(ellipse 10px 4px at 50% 0,transparent 71%,#f4fcf0b0 79%,#f4fcf0b0 90%,transparent 100%);background-size:57px 31px;animation:tide 12s linear infinite}
+.sea-motion::after{background-size:79px 43px;background-position:24px 12px;opacity:.5;animation-duration:18s;animation-direction:reverse}
+@keyframes tide{from{transform:translate(0,0)}to{transform:translate(57px,31px)}}
+@keyframes tide-back{from{transform:translate(0,0)}to{transform:translate(79px,43px)}}
+.sea-motion::after{animation-name:tide-back}
+.cloud{--size:93px;position:absolute;top:17%;left:0;width:var(--size);height:22px;border-radius:60% 70% 45% 45%;background:#fffaf0;opacity:.74;filter:drop-shadow(3px 7px 3px #365b502b);animation:cloud-drift 43s linear infinite;animation-delay:-13s}
+.cloud::before,.cloud::after{content:"";position:absolute;bottom:5px;border-radius:50%;background:inherit}
+.cloud::before{left:16%;width:43%;height:28px}
+.cloud::after{right:12%;width:50%;height:36px}
+.cloud:nth-child(2){--size:72px;top:43%;animation-duration:52s;animation-delay:-41s;opacity:.52}
+.cloud:nth-child(3){--size:107px;top:70%;animation-duration:59s;animation-delay:-30s;opacity:.60}
+@keyframes cloud-drift{from{left:-120px}to{left:105%}}
+.resting .sea-motion::before,.resting .sea-motion::after,.resting .cloud{animation-play-state:paused}
+@media(prefers-reduced-motion:reduce){.sea-motion::before,.sea-motion::after,.cloud{animation:none}.cloud:nth-child(1){left:22%}.cloud:nth-child(2){left:52%}.cloud:nth-child(3){left:78%}}
+</style>
+</head>
+<body>
+<header class="bar"><div class="wrap bar-inner">
+<a class="brand" href="#kaart"><span aria-hidden="true">✦</span> Expeditie Onderwijs</a>
+<nav aria-label="Hoofdnavigatie"><a href="#kaart">Kaart</a><a href="#onderzoeken">Bibliotheek</a></nav>
+</div></header>
+<a class="skip" href="#app">Direct naar de inhoud</a>
+<main id="app" tabindex="-1" class="wrap"></main>
+<footer class="wrap">Onderzoek naar AI, leren en toetsen in het hbo.</footer>
+<script>
+const sources = [["Aanbevelingen AI-gebruik bij softskills.docx"], ["Controleerbaarheid van het leren van softskills in het hbo bij AI-gebruik.docx"], ["Deep Research Backing Conversation for session None.docx"], ["deep-research-ai-beoordeling-mondelinge-opnames.docx"], ["Eerst zelf kunnen_ dan AI - samenvatting.docx"], ["Financiële_ technische en organisatorische haalbaarheid van een landelijk AI-systeem voor periodieke studentbegeleiding"], ["Kernsamenvatting klein Nederlands taalmodel voor het hoger onderwijs.docx"], ["Leervormen in het Nederlandse hbo en kwetsbaarheden door generatieve AI.docx"], ["Ontwikkeling van Huidige studetn en de pers ontwikkeling .docx"], ["PLagiaat regels Research.docx"], ["Toekomstige kijk op onderwijs en AI.docx"], ["Valide toetsen in opdrachtgeversprojecten zonder extra stappen.docx"], ["Vereisten in het HBO onderwijs.docx"], ["Welke soft skills moeten Nederlandse onderwijsinstellingen prioriteren voor de arbeidsmarkt van de toekomst.docx"], ["Van AI-controle naar een hoger toetsniveau in het hbo"]];
+
+const themes = [
+  {
+    id:"zelf-leren", name:"Zelf leren", icon:"✎", color:"#f2be63", x:15, y:72,
+    question:"Wanneer helpt AI je leren?",
+    core:"Oefen eerst de belangrijkste denkstap zelf. Gebruik AI daarna voor hints, feedback of extra oefening. Controleer of je een vergelijkbare taak ook zelfstandig kunt uitvoeren.",
+    example:"Maak voor een marketingproject zelf een eerste doelgroepanalyse. Laat AI vragen stellen over je aannames. Leg vervolgens zonder AI uit waarom je deze doelgroep koos en welke informatie je nog mist.",
+    term:["Leerwinst","Wat je na het oefenen zelfstandig beter kunt. Een mooiere tekst met AI zegt op zichzelf weinig over je leerwinst."],
+    caveat:"Veel studies meten kortetermijneffecten. Resultaten uit wiskundelessen op middelbare scholen zijn geen directe voorspelling voor elke hbo-opdracht.",
+    related:["softskills","projecttoetsing"],
+    papers:[
+      [4,"Eerst zelf kunnen, dan AI","De voorgestelde drempel heeft twee delen: voer de kerntaak zelf uit en ontdek én verklaar een fout in AI-output. Dat vraagt vakkennis en oordeel. Er is geen universele wetenschappelijke grens waaronder AI altijd ongeschikt is."],
+      [7,"Welke leervormen zijn kwetsbaar?","Zelfstudie, reflecties, portfolio’s en schrijfintensief onderzoek zijn kwetsbaar als de docent weinig van het proces ziet. Een live simulatie, stageobservatie of groepsgesprek maakt gedrag beter zichtbaar. De rangorde per leervorm is grotendeels uit theorie afgeleid."],
+      [8,"AI in het studentenleven","Studenten gebruiken AI voor school, praktische vragen en soms emotionele steun. De aanwijzingen over langetermijneffecten op persoonlijke groei zijn beperkt. Onderzoek dat specifiek kijkt naar Nederlandse hbo-studenten is schaars."]
+    ]
+  },
+  {
+    id:"softskills", name:"Softskills", icon:"✦", color:"#e9a98b", x:24, y:29,
+    question:"Welke menselijke vaardigheden blijven belangrijk?",
+    core:"Werk aan kritisch denken, probleemoplossen, communiceren, samenwerken, aanpassingsvermogen, leren leren en verantwoordelijk handelen. Oefen deze vaardigheden tijdens echte taken en bespreek zichtbaar gedrag.",
+    example:"Oefen met een AI die zich voordoet als een opdrachtgever die ontevreden is. Voer het gesprek daarna met een klasgenoot. Laat een observator letten op doorvragen, samenvatten en samen een afspraak maken.",
+    term:["Zelfregulatie","Je eigen leren plannen, onderweg bijsturen en achteraf nagaan wat beter kan."],
+    caveat:"Studies naar AI-gespreksoefeningen laten wisselende resultaten zien. Een deel komt uit zorgopleidingen, waardoor de uitkomsten niet automatisch gelden voor elk hbo-vak.",
+    related:["zelf-leren","projecttoetsing"],
+    papers:[
+      [13,"Softskills voor de arbeidsmarkt","De zeven vaardigheden komen terug in arbeidsmarktgegevens en competentiekaders. De nadruk verschilt per sector. Luisteren en empathie wegen zwaar in de zorg, terwijl kritisch denken en problemen oplossen centraal staan in veel technische functies."],
+      [0,"AI gebruiken om softskills te oefenen","Vier toepassingen komen terug: rollenspellen met feedback, dashboards voor nabespreking van samenwerking, feedback uit beoordelingen van jezelf en medestudenten bundelen, en reflectievragen stellen. Laat de docent de feedback duiden en vraag studenten die toe te passen."]
+    ]
+  },
+  {
+    id:"projecttoetsing", name:"Projecttoetsing", icon:"⚑", color:"#91c9ac", x:42, y:64,
+    question:"Hoe laat je zien wat je zelf kunt?",
+    core:"Gebruik bestaand projectwerk als aanleiding voor een kort individueel gesprek. Vraag door op keuzes, theorie en alternatieven. Combineer dit met observaties tijdens reguliere projectmomenten.",
+    example:"Laat een student een prototype voor een opdrachtgever openen. Vraag welk probleem het prototype oplost, welke keuze de student zelf maakte en wat er verandert als de doelgroep andere behoeften heeft.",
+    term:["Criteriumgericht interview (CGI)","Een gesprek waarin de docent doorvraagt op werk en keuzes aan de hand van vooraf bekende beoordelingscriteria."],
+    caveat:"Een mondeling moment kan gevoelig zijn voor taalvaardigheid of spanning. Gebruik vaste criteria, geef vooraf duidelijkheid en verzamel bewijs op meerdere momenten.",
+    related:["hoger-toetsen","softskills","spelregels"],
+    papers:[
+      [1,"Softskills controleerbaar maken","Laat studenten gedrag tonen, bijvoorbeeld door een AI-antwoord met fouten te controleren en hun aanpak uit te leggen. Werk met observaties op verschillende momenten, duidelijke gedragscriteria en waar passend meerdere beoordelaars. Zelfrapportage alleen is zwak bewijs."],
+      [11,"Valide toetsen in opdrachtgeversprojecten","Gebruik een zelfgekozen beroepsproduct als gespreksstof in een individueel AI-vrij interview. Combineer dit met observaties tijdens coaching en tussenpresentaties. Opdrachtgeversfeedback helpt bij het leren. Voor een individueel oordeel is ook direct bewijs nodig van wat de student kan."]
+    ]
+  },
+  {
+    id:"spelregels", name:"Spelregels", icon:"§", color:"#f4cd79", x:52, y:25,
+    question:"Wat mag en wat moet je aantonen?",
+    core:"Kijk per opdracht welke AI-hulp is toegestaan en hoe je die moet vermelden. Voor je diploma tellen de verplichte onderdelen en het aantoonbare eindniveau van de opleiding mee.",
+    example:"Je laat AI spelling controleren en levert je eigen analyse in. Of dat mag en of je het moet vermelden, hangt af van de toetsinstructie. Bespreek een onduidelijke regel vooraf met je docent.",
+    term:["OER","De Onderwijs- en Examenregeling legt de opleidingsregels vast, zoals welke onderdelen en toetsen je moet afronden."],
+    caveat:"De documenten geven algemene uitleg. De actuele toetsinstructie en OER van je eigen opleiding zijn bepalend voor een concrete opdracht.",
+    related:["projecttoetsing","toekomst"],
+    papers:[
+      [9,"Plagiaat, fraude en AI-gebruik","Plagiaat draait om andermans werk als eigen werk presenteren zonder erkenning. Verboden AI-gebruik kan onder toetsfraude vallen. Transparantie maakt verboden hulp niet toegestaan. Een detectiescore alleen is onvoldoende om vast te stellen wat er gebeurde."],
+      [12,"Wat vraagt een hbo-bachelordiploma?","Een reguliere hbo-bachelor omvat doorgaans 240 EC en vraagt aantoonbare beheersing op niveau 6. Het eindniveau omvat onder meer kennis toepassen, complexe problemen aanpakken en professioneel communiceren. De opleiding werkt dit uit in eigen eindkwalificaties en examenonderdelen."]
+    ]
+  },
+  {
+    id:"begeleiding", name:"AI & begeleiding", icon:"◉", color:"#c2c7ee", x:65, y:75,
+    question:"Wat kan AI bij een studentgesprek doen?",
+    core:"AI kan helpen transcriberen, afspraken terugvinden en een conceptsamenvatting maken. Laat docenten en studenten de inhoud controleren. Een score voor een vaardigheid vraagt extra bewijs van kwaliteit en eerlijkheid.",
+    example:"AI noteert dat een student volgende week de planning aanlevert. De docent controleert met de student of dat klopt en past de datum zo nodig aan. Als spraakherkenning iets mist, corrigeren ze de tekst.",
+    term:["Bias","Een systematische vertekening. Een transcriptiesysteem kan bijvoorbeeld vaker fouten maken bij bepaalde accenten, waardoor studenten ongelijk worden beoordeeld."],
+    caveat:"De kostenramingen hieronder gaan over verschillende soorten systemen. Gebruik de bedragen als scenario-inschattingen uit de onderzoeken.",
+    related:["infrastructuur","projecttoetsing"],
+    papers:[
+      [5,"Landelijke studentbegeleiding","Het onderzoek schat een basisvoorziening voor registratie en ondersteuning op €19–30 miljoen over vijf jaar. Integratie, privacy, beveiliging, ondersteuning en organisatie bepalen veel van de kosten. Een gezamenlijke voorziening met bestaande onderdelen krijgt de voorkeur."],
+      [3,"Mondelinge opnames beoordelen","Analyse van opnames is technisch mogelijk. Onderzochte spraakherkenning en beoordeling vertonen verschillen tussen groepen en systemen. Het rapport schat €0,3–0,8 miljoen voor een prototype en €25–60 miljoen voor meer vakken landelijk, plus €5–10 miljoen beheer per jaar. Direct vergelijkbare projectkosten zijn niet gevonden."]
+    ]
+  },
+  {
+    id:"infrastructuur", name:"Infrastructuur", icon:"⌘", color:"#a8d1d6", x:77, y:44,
+    question:"Wie heeft de controle over het systeem?",
+    core:"De onderzoeken pleiten voor gezamenlijke regie over toegang, gegevens, beveiliging en toezicht. Houd het taalmodel vervangbaar en test het per onderwijstaak, bijvoorbeeld op Nederlandse feedback of transcriptkwaliteit.",
+    example:"Hogescholen delen een platform voor conceptfeedback. Na een test blijkt één model Nederlandse vaktermen slecht te verwerken. Ze kunnen een ander model aansluiten zonder de afspraken over toegang of bewaartermijnen opnieuw te bouwen.",
+    term:["Soevereine AI","Een inrichting waarbij betrokken onderwijsinstellingen zeggenschap houden over gegevens, toegang, beheer en de keuze van leverancier of model."],
+    caveat:"Voor systemen die leeruitkomsten beoordelen beschrijven de rapporten strengere risico-eisen. Laat de precieze toepassing op een project toetsen aan de actuele regels en het concrete gebruik.",
+    related:["begeleiding","toekomst"],
+    papers:[
+      [2,"Soevereine AI voor voortgangsgesprekken","Het rapport noemt publieke of Europese infrastructuur zoals SURF en GPT-NL. Het adviseert duidelijke rubrics, controleerbare feedback, menselijk toezicht, beveiliging, monitoring op vertekening en ruimte voor studenten om bezwaar te maken."],
+      [6,"Een klein Nederlands taalmodel","GPT-NL bestaat volgens de samenvatting al als nationaal model en is relatief groot. Het rapport geeft de voorkeur aan een onderwijsplatform met een vervangbaar model. Voor Nederlandstalige onderwijstaken is weinig direct bewijs gevonden." ]
+    ]
+  },
+  {
+    id:"toekomst", name:"Toekomst van het hbo", icon:"☀", color:"#efb294", x:86, y:15,
+    question:"Is een apart AI-vak voldoende?",
+    core:"AI-geletterdheid hoort volgens het toekomstonderzoek thuis in gewone vakken en projecten. Richt opdrachten zo in dat studenten vakkennis opbouwen, AI-uitkomsten kunnen controleren en zelfstandig hun keuzes kunnen verdedigen.",
+    example:"Bij een SEO-opdracht schrijf je eerst zelf een zoekintentie-analyse. Daarna vergelijk je die met AI-suggesties en controleer je de uitkomst met zoekdata. In je projectgesprek licht je toe wat je hebt overgenomen en waarom.",
+    term:["AI-geletterdheid","Weten hoe je AI inzet, wat de grenzen zijn en hoe je een uitkomst controleert en verantwoord gebruikt."],
+    caveat:"Direct bewijs dat een los AI-vak leerresultaten verbetert is schaars. De verschillende onderzoeken verwijzen soms naar dezelfde experimenten.",
+    related:["zelf-leren","spelregels"],
+    papers:[
+      [10,"Wat vraagt de toekomst van het hbo?","Het onderzoek bespreekt AI-les, vakintegratie en aanpassingen in toetsing. Het legt nadruk op vakkennis, begeleide AI-oefening en AI-vrije toetsmomenten voor kernvaardigheden. Onderzoek naar werk vraagt ook aandacht voor analytisch denken en professionele afwegingen."]
+    ]
+  },
+  {
+    id:"hoger-toetsen", name:"Hoger toetsen met AI", icon:"◆", color:"#dab6dc", x:23, y:49,
+    question:"Hoe vraag je meer inhoud en zie je wat iedere student zelf kan?",
+    core:"Sta AI toe bij een beroepsopdracht en vraag om onderbouwde keuzes, controle van AI-uitkomsten en toepassing in een nieuwe situatie. Verzamel individueel bewijs binnen een bestaand toetsmoment, bijvoorbeeld met een korte schriftelijke casuswijziging.",
+    example:"Laat studenten met AI een marketingadvies maken en twee doelgroepen afwegen. Halveer daarna het budget. Iedere student schrijft tijdens het bestaande toetsblok welke doelgroep en welk kanaal de voorkeur krijgen, waarom, en welke gegevens die keuze ondersteunen.",
+    term:["Transfer","Je kennis gebruiken in een situatie die afwijkt van de oefening, bijvoorbeeld wanneer een opdrachtgever met de helft van het budget toch dezelfde doelgroep wil bereiken."],
+    caveat:"Er is onvoldoende direct vergelijkend bewijs dat dit ontwerp in het Nederlandse hbo tot betere leerresultaten of minder docentwerkdruk leidt. Als gespreksvaardigheid het leerdoel is, blijft interactie belangrijk bewijs.",
+    related:["projecttoetsing","zelf-leren","spelregels"],
+    papers:[
+      [14,"Van AI-controle naar een hoger toetsniveau in het hbo","Het rapport vergelijkt acht toetsvormen, geeft een rubric met zes criteria, werkt vijf voorbeelden uit en stelt een pilot voor die productkwaliteit, kennisbehoud, transfer, studentervaring en docenttijd afzonderlijk meet."]
+    ]
+  }
+];
+
+const expedition = {
+  "zelf-leren": {
+    intro:"Verken wat er gebeurt als AI het denkwerk ondersteunt of overneemt.",
+    findings:[
+      ["Hulp tijdens oefenen","Bij een wiskunde-experiment gingen leerlingen tijdens het oefenen vooruit met vrije toegang tot AI. Op een latere toets zonder AI scoorde die groep ongeveer 17% lager dan de controlegroep.",7],
+      ["Hints veranderen de taak","In hetzelfde experiment had een tutor die hints gaf dat nadeel niet. Een ander experiment met een gestructureerde tutor vond leerwinst bij universitair natuurkundeonderwijs.",7],
+      ["Een voorstel voor de basis","Een klassamenvatting stelt twee checks voor: de student voert de kerntaak zelfstandig uit en kan een fout in een AI-antwoord aanwijzen en verklaren.",4]
+    ],
+    why:"Als een betere opdracht vooral betere AI-hulp weerspiegelt, krijg je als docent weinig zicht op wat de student later bij een nieuwe klant, stageplek of casus zelfstandig kan.",
+    tension:"Een vrije chatbot en een begeleide tutor zijn verschillende vormen van hulp. De studies meten ook verschillende dingen, zoals kwaliteit van het werk mét AI of kennis ná het oefenen zonder AI.",
+    actions:["Markeer in je opdracht één denkstap die de student zelf moet oefenen.","Laat AI daarna maximaal twee hints of vragen geven.","Sluit af met een korte nieuwe casus die de student zelfstandig oplost en uitlegt."],
+    scenario:"Studenten hebben met AI een overtuigende oorzakenanalyse gemaakt. Hoe controleer je of ze het principe beheersen?",
+    options:[["Beoordeel alleen de uitgewerkte tekst.","Je ziet de kwaliteit van het product. Het blijft onduidelijk wie de oorzaken heeft bedacht en gewogen."],["Geef een vergelijkbare casus en laat studenten zonder AI hun eerste stap uitleggen.","Dit geeft je rechtstreeks bewijs dat ze de denkstap kunnen toepassen bij een nieuwe situatie."],["Vraag hoe tevreden studenten zijn met het AI-antwoord.","Dit geeft informatie over hun ervaring. Voeg een taak toe om te zien wat ze zelf kunnen."]],
+    reflection:"Welke denkstap in jouw vak moeten studenten eerst zelfstandig uitvoeren voordat AI mag helpen?"
+  },
+  softskills:{
+    intro:"Bekijk hoe je communicatie, samenwerking en professioneel oordeel kunt oefenen.",
+    findings:[
+      ["Zeven vaardigheden","Het arbeidsmarktonderzoek noemt aanpassingsvermogen, kritisch denken, probleemoplossen, communicatie, samenwerken, zelfregulatie en ethisch handelen. De beroepscontext bepaalt de nadruk.",13],
+      ["Oefenen met een AI-gesprekspartner","In drie bekeken studies naar communicatietraining scoorde AI beter dan een leesmodule, vergelijkbaar met het reguliere curriculum, of iets minder goed dan training met acteurs. De vergelijkingen liepen dus uiteen.",0],
+      ["Feedback met concrete voorbeelden","De studenten vonden voorbeelden van dashboards voor teamgesprekken en toepassingen die feedback van medestudenten helpen bundelen. Bewijs voor extra vaardigheidsgroei is beperkt.",0]
+    ],
+    why:"Een gesprekssimulator kan de oefendrempel verlagen. Feedback op echt gedrag helpt je te zien of studenten hun aanpak ook in een team of bij een opdrachtgever kunnen toepassen.",
+    tension:"Bruikbaarheid en tevredenheid zijn andere uitkomsten dan betere gespreksvaardigheid. De vergeleken studies gebruiken bovendien verschillende controlegroepen en meetmethoden.",
+    actions:["Kies één observeerbaar gedrag, zoals doorvragen bij weerstand.","Gebruik AI voor een oefenronde als je daar een goedgekeurde tool voor hebt.","Laat studenten hetzelfde gedrag in een live gesprek oefenen en geef feedback op één concreet moment."],
+    scenario:"Een student krijgt uitstekende feedback van een AI-gesprekspartner. Hoe gebruik je die informatie?",
+    options:[["Neem de feedbackscore over in het eindcijfer.","De score is onvoldoende bewijs voor beheersing in de beroepspraktijk."],["Laat de student een feedbackpunt testen in een live rollenspel.","Je koppelt de oefenfeedback aan gedrag dat jij of een medestudent kunt waarnemen."],["Laat de student alleen een reflectieverslag schrijven.","Een reflectie geeft inzicht in de beleving. Voeg een observatie toe om het gedrag zelf te zien."]],
+    reflection:"Welk concreet gedrag zou je in jouw volgende projectweek kunnen observeren?"
+  },
+  projecttoetsing:{
+    intro:"Ontdek wat een student zelfstandig beheerst binnen een teamproject.",
+    findings:[
+      ["Een groepsresultaat heeft meerdere makers","Een beroepsproduct kan bewijs leveren voor de projectuitkomst. Het laat op zichzelf weinig zien over de individuele bijdrage, onderliggende kennis en eventuele AI-hulp.",11],
+      ["Vraag door op bestaand werk","De projectstudie stelt voor een zelfgekozen projectartefact te bespreken in een individueel criteriumgericht interview en gebruik te maken van observaties tijdens reguliere projectmomenten.",11],
+      ["Verzamel bewijs van gedrag","De softskillreview geeft de voorkeur aan observeerbaar gedrag over meerdere momenten. Schriftelijke zelfrapportage en een enkel oordeel geven beperkt bewijs.",1]
+    ],
+    why:"Een goed toetsontwerp verkleint de kans dat presentatiekwaliteit, sterke groepsleden of AI-hulp zwaar meetellen bij een oordeel over iemands individuele beheersing.",
+    tension:"De onderzoeken benadrukken sterke bewijskwaliteit én een lage werkdruk. Een kort gesprek met bestaand werk bespaart nieuw schrijfwerk. Betrouwbare observatie en afstemming tussen beoordelaars vragen nog steeds tijd.",
+    actions:["Gebruik twee vaste vragen die passen bij je beoordelingscriteria.","Vraag elke student één bestaande projectkeuze te verdedigen en een alternatief af te wegen.","Noteer uit een reguliere tussenpresentatie een tweede voorbeeld van individueel handelen."],
+    scenario:"Een projectgroep levert een sterk advies in. Eén student vertelt weinig tijdens de presentatie. Hoe verzamel je bewijs?",
+    options:[["Geef iedereen op basis van het advies hetzelfde oordeel over individuele beheersing.","Je weet nog weinig over het handelen en de vakkennis van deze student."],["Vraag de student individueel een keuze te verklaren en op een nieuw scenario te reageren.","Je krijgt beter zicht op de bijdrage, beheersing en het vermogen om kennis toe te passen."],["Bepaal het individuele resultaat uit de mening van de opdrachtgever.","De opdrachtgever kan waardevolle praktijkfeedback geven. Gebruik die naast bewijs dat past bij het individuele leerdoel."]],
+    reflection:"Welke bestaande projectactiviteit kun je inzetten als extra bron van individueel bewijs?"
+  },
+  spelregels:{
+    intro:"Maak AI-afspraken duidelijk en koppel ze aan het leerdoel.",
+    findings:[
+      ["AI-gebruik hangt af van toetsafspraken","Volgens het plagiaatonderzoek kunnen betekenis en gevolgen van AI-hulp verschillen per opdracht. Bronvermelding, toegestane AI-hulp en aantoonbare eigen beheersing zijn afzonderlijke vragen.",9],
+      ["Herken de grenzen van detectie","Detectietools geven volgens het document aanwijzingen met beperkingen. Werk bij twijfel volgens de procedure van de opleiding en gebruik meerdere vormen van informatie.",9],
+      ["Kijk naar het eindniveau","Het overzicht van hbo-vereisten beschrijft studiepunten, opleidingseisen en beheersing op bachelorniveau. Vakinhoudelijk en professioneel handelen moet uit de toetsing blijken.",12]
+    ],
+    why:"Door vooraf grenzen en het doel ervan te benoemen, weten studenten beter welke hulp mag en hoe ze hun eigen bijdrage zichtbaar maken.",
+    tension:"Transparantie maakt gebruik inzichtelijk. Een AI-verklaring geeft op zichzelf weinig bewijs dat de student de vaardigheid beheerst. Daarvoor heb je toetsinformatie nodig.",
+    actions:["Noem per opdracht welke AI-hulp mag, met een concreet voorbeeld.","Zet erbij hoe studenten hun gebruik vastleggen en waarom.","Stem de instructie af op de OER en de afspraken van je examencommissie."],
+    scenario:"Een detector markeert een deel van een ingeleverde analyse. Welke stap past?",
+    options:[["Geef meteen een onvoldoende op basis van de score.","De score geeft onvoldoende bewijs voor zo’n besluit."],["Volg de procedure van je opleiding en verzamel verifieerbare informatie.","Zo kun je toetsregels, werkproces en de toelichting van de student zorgvuldig meewegen."],["Beschouw vermelding van AI als toestemming.","Vermelding is transparant. De toetsinstructie bepaalt welke hulp was toegestaan."]],
+    reflection:"Waar in jouw opdrachtomschrijving kan een student vinden welke AI-hulp bij deze specifieke taak is toegestaan?"
+  },
+  begeleiding:{
+    intro:"Verken het verschil tussen gespreksondersteuning en het beoordelen van studenten.",
+    findings:[
+      ["Ondersteuning van gesprekken","De haalbaarheidsstudie schat €19–30 miljoen over vijf jaar voor een landelijke basisvoorziening. Dat is een scenario voor docentgestuurde ondersteuning, inclusief integratie en beheer.",5],
+      ["Verschillen bij transcriptie","Het opnameonderzoek beschrijft dat spraakherkenning in een Nederlandse studie uit 2021 vaker fouten maakte bij niet-moedertaalsprekers. Hoe actuele systemen op jouw studenten presteren moet je apart nagaan.",3],
+      ["Beoordeling is een ander project","Voor landelijke AI-beoordeling komen de auteurs op andere bedragen en zwaardere eisen rond toetskwaliteit, privacy en vertekening. De systemen en kostenscope verschillen.",3]
+    ],
+    why:"Een fout in een conceptverslag kun je samen herstellen. Als dezelfde fout in een vaardigheidsscore terechtkomt, kan die gevolgen krijgen voor beslissingen over de student.",
+    tension:"De bedragen uit de twee rapporten lijken alleen vergelijkbaar als je kijkt naar hun doel. Gesprekken vastleggen en opvolgen vraagt iets anders dan meerdere vaardigheden betrouwbaar beoordelen.",
+    actions:["Omschrijf precies welk probleem een hulpmiddel moet oplossen, bijvoorbeeld gemiste actiepunten.","Gebruik een door je instelling goedgekeurde werkwijze en bespreek welke gegevens nodig zijn.","Controleer samen met de student de conceptnotitie en meet de netto tijdwinst inclusief correcties."],
+    scenario:"Een AI-samenvatting verwisselt wie de volgende actie moet uitvoeren. Wat doe je?",
+    options:[["Sla de samenvatting direct op in het dossier.","De onjuiste actie kan gevolgen hebben voor de opvolging."],["Bespreek het concept met de student, verbeter het en bevestig de afspraak.","Je controleert de inhoud bij de betrokkenen en bewaart de juiste afspraak."],["Gebruik dezelfde samenvatting om de student automatisch te scoren.","Een samenvatting is onvoldoende bewijs voor een beoordeling van vaardigheden."]],
+    reflection:"Welke informatie uit een begeleidingsgesprek zou je willen bewaren, en welke laat je liever weg?"
+  },
+  infrastructuur:{
+    intro:"Ontdek wat een hogeschool moet kunnen controleren wanneer zij AI inzet.",
+    findings:[
+      ["Zeggenschap vraagt organisatie","Het rapport over soevereine AI bespreekt publieke of Europese infrastructuur, menselijk toezicht, monitoring op vertekening en ruimte voor studenten om hun uitkomst aan te kaarten.",2],
+      ["Een Nederlands model is één onderdeel","De taalmodelsamenvatting bespreekt GPT-NL, licenties en een vervangbaar model binnen gezamenlijke onderwijsinfrastructuur. Langdurig onderhoud en kwaliteit per taak blijven aandachtspunten.",6],
+      ["Beoordelen vraagt taakgerichte tests","De rapporten noemen risico’s zoals verschillen rond taal en accent, overtuigende fouten en docenten die suggesties te makkelijk overnemen.",2]
+    ],
+    why:"Als instelling wil je kunnen uitleggen waar studentgegevens terechtkomen, wie fouten herstelt en hoe je de kwaliteit bewaakt bij een modelwissel.",
+    tension:"Een lokaal of Nederlands model kan helpen om zeggenschap te organiseren. Of de feedback klopt en eerlijk is, hangt ook af van de taak, het model en hoe je de uitkomst gebruikt.",
+    actions:["Beschrijf met je team eerst één onderwijstaak, inclusief wat een goede uitkomst is.","Vraag wie het model, de gegevens en het wijzigingsproces beheert.","Test met fictieve cases waarin taal, accenten en soorten fouten variëren en leg je bevindingen vast."],
+    scenario:"Een leverancier zegt dat zijn taalmodel Nederlands is. Welke informatie helpt je om te beslissen over inzet?",
+    options:[["De naam van het model en de taal van de interface.","Die vertellen je weinig over gegevensverwerking, feedbackkwaliteit of beheer."],["Voorbeelden uit jouw onderwijstaak, afspraken over toegang en een procedure voor fouten.","Hiermee kun je de inzet op kwaliteit en zeggenschap beoordelen."],["Eén demonstratie waarbij een sterk antwoord wordt gegeven.","Eén demo toont dat het in die situatie kan werken. Test ook gevallen waar fouten waarschijnlijk of ingrijpend zijn."]],
+    reflection:"Wie kan in jouw team een fout herstellen als AI-feedback al bij een student terecht is gekomen?"
+  },
+  toekomst:{
+    intro:"Verbind vakkennis, oefening en toetsing in een les die studenten voorbereidt op werken met AI.",
+    findings:[
+      ["AI-geletterdheid is onderdeel van een bredere verandering","Het toekomstonderzoek onderbouwt aandacht voor verantwoord AI-gebruik en stelt dat de manier waarop opdrachten en toetsen zijn ingericht mede bepaalt wat studenten leren.",10],
+      ["Werk verandert per beroep","Het softskillonderzoek beschrijft gedeelde prioriteiten en sectorverschillen. In de zorg staat bijvoorbeeld luisteren centraal, terwijl in techniek probleemoplossen zwaarder kan wegen.",13],
+      ["Vakkennis maakt controle mogelijk","Het onderzoek ‘Eerst zelf kunnen’ vertaalt dit naar een praktische toets: zelfstandig uitvoeren én fouten in AI-output kunnen uitleggen.",4]
+    ],
+    why:"Door AI te koppelen aan een echte beroepsbeslissing help je studenten tegelijk vakkennis, professioneel oordeel en controle van AI-uitkomsten oefenen.",
+    tension:"De rapporten zien waarde in AI-geletterdheid. De bewijskracht voor een los AI-vak als manier om leerwinst in andere vakken te bereiken is beperkt.",
+    actions:["Kies één bestaande opdracht waarin AI de beroepspraktijk al raakt.","Laat studenten een AI-uitkomst vergelijken met eigen vakkennis en data of betrouwbare bronnen.","Plan een kort moment waarop ze hun beslissing aan de hand van hun bronnen uitleggen."],
+    scenario:"Je opleiding krijgt ruimte voor één werkvorm over AI. Welke brengt vakkennis en AI-geletterdheid samen?",
+    options:[["Laat studenten alleen zoveel mogelijk prompts uitproberen.","Ze leren de tool kennen. Voeg een vakinhoudelijk criterium toe waarmee ze antwoorden beoordelen."],["Laat studenten een eigen beroepsadvies vergelijken met AI en fouten onderbouwen met bronnen.","Deze werkvorm oefent vakinhoud, controle van output en verantwoording tegelijk."],["Vraag om een presentatie over AI zonder toepassing op een vakprobleem.","Dit kan begrippen verhelderen. Een beroepscasus laat ook zien of studenten hun kennis kunnen gebruiken."]],
+    reflection:"Welke bestaande beroepsopdracht ga je aanpassen, en hoe merk je of studenten er zelfstandig meer van leren?"
+  },
+  "hoger-toetsen":{
+    intro:"Bekijk hoe je AI kunt toestaan, hogere inhoudelijke eisen stelt en zelfstandig toepassen toetst.",
+    findings:[
+      ["Een beter product kan samengaan met evenveel kennis","Een schrijfexperiment vond betere essays met AI, zonder aantoonbaar voordeel voor kenniswinst of transfer.",14],
+      ["Beoordeel ook hoe de student kiest","Het rapport stelt voor om het advies, de onderbouwing van keuzes en de individuele toepassing apart te beoordelen. Laat studenten een AI-bewering controleren met een bron of berekening.",14],
+      ["Bouw individueel bewijs in","Een korte nieuwe casus binnen het bestaande toetsblok kan bewijs geven voor zelfstandige toepassing. Het rapport adviseert dit ontwerp in het eigen onderwijs te vergelijken met de gebruikelijke toets.",14]
+    ],
+    why:"Een sterk beroepsadvies laat zien wat een student met hulpmiddelen kan opleveren. Een casuswijziging laat zien of die student de achterliggende kennis zelf kan inzetten als de omstandigheden veranderen.",
+    tension:"Studies naar AI laten geregeld betere taakprestaties zien. Hoeveel studenten daarvan leren, hangt onder meer af van welk denkwerk ze zelf doen en hoe je dat later meet.",
+    actions:["Kies één beroepsbeslissing die studenten zelfstandig moeten kunnen nemen.","Laat AI twee opties voorstellen. Vraag studenten een aanname te controleren en hun keuze te onderbouwen.","Vervang een deel van het rapport door een korte individuele casuswijziging in het bestaande toetsblok."],
+    scenario:"Een groep levert met AI een sterk marketingadvies in. De opdrachtgever halveert het budget. Hoe toets je of iedereen het advies kan aanpassen?",
+    options:[["Beoordeel hetzelfde groepsadvies voor alle studenten.","Het groepsadvies levert bewijs voor de gezamenlijke prestatie. Het vertelt je weinig over de individuele afweging."],["Laat iedere student schriftelijk een keuze herzien en die met gegevens uit de casus onderbouwen.","Zo verzamel je rechtstreeks bewijs dat elke student vakkennis kan toepassen onder een nieuwe voorwaarde."],["Laat de groep AI om een nieuw advies vragen.","Dat kan nuttig zijn als oefening in samenwerken met AI. Voeg een individuele beslissing toe om te zien wat iedereen zelf beheerst."]],
+    reflection:"Welke randvoorwaarde kun jij veranderen om te zien of studenten hun kennis ook in een nieuwe situatie kunnen toepassen?"
+  }
+
+};
+
+const lenses = [
+  ["Zelf oefenen","Laat de student de kerntaak zelfstandig uitvoeren en de eerste keuzes uitleggen.","zelf-leren"],
+  ["AI gericht gebruiken","Geef AI een afgebakende rol, bijvoorbeeld doorvragen, feedback bundelen of een concept maken.","softskills"],
+  ["Beheersing laten zien","Gebruik een nieuwe casus, observeer gedrag of bespreek keuzes uit bestaand projectwerk.","projecttoetsing"]
+];
+
+function drawMap(canvas, mobile, positions, landmarks) {
+  canvas.width = mobile ? 600 : 1500;
+  canvas.height = mobile ? 1040 : 720;
+  const {width:w,height:h} = canvas;
+  const ctx = canvas.getContext("2d");
+  let seed = 907;
+  function random() {
+    seed = (Math.imul(seed,1664525) + 1013904223) >>> 0;
+    return seed / 4294967296;
+  }
+
+  const points = positions.map(([x,y])=>[x*w/100,y*h/100]);
+  const land=["#e8c592","#a8c58a","#e4d195","#e6bd8b","#9dbfb0","#b1c8a0","#e6c19b","#cab4ce"];
+  const dark=["#977247","#5b7f55","#a08b59","#ad8059","#638d87","#708a61","#a87755","#907294"];
+
+  points.forEach(([x,y],i)=>{
+    const rx=mobile?101:127+(i%3)*15,ry=mobile?64:82+(i%2)*12;
+    const outline=Array.from({length:28},(_,j)=>{
+      const a=j*Math.PI/14;
+      const scale=1+.09*Math.sin(j*1.35+i)+.1*Math.cos(j*.65-i);
+      return [x+Math.cos(a)*rx*scale,y+Math.sin(a)*ry*scale];
+    });
+    function island(scale, offset){
+      ctx.beginPath();
+      outline.forEach(([px,py],j)=>{
+        const nx=x+(px-x)*scale,ny=y+(py-y)*scale+offset;
+        if(j===0) ctx.moveTo(nx,ny);
+        else ctx.lineTo(nx,ny);
+      });
+      ctx.closePath();
+    }
+    island(1.13,7);ctx.fillStyle="#e0eee0a6";ctx.fill();
+    island(1.04,9);ctx.fillStyle="#668b78";ctx.fill();
+    island(1,0);ctx.fillStyle="#f4ddb3";ctx.fill();ctx.strokeStyle="#8b9b74";ctx.stroke();
+    island(.91,-4);ctx.fillStyle=land[i];ctx.fill();
+    for(let j=0;j<57;j++){
+      const a=random()*Math.PI*2,r=Math.sqrt(random())*.81;
+      ctx.fillStyle=j%3===0?"#38594146":"#fff7d071";
+      ctx.fillRect(x+Math.cos(a)*rx*r,y+Math.sin(a)*ry*r,2+random()*3,2);
+    }
+    for(let j=0;j<11;j++){
+      const a=random()*Math.PI*2, r=.57+random()*.2;
+      const tx=x+Math.cos(a)*rx*r,ty=y+Math.sin(a)*ry*r;
+      if(j%4===0){
+        ctx.fillStyle=dark[i];ctx.beginPath();
+        ctx.moveTo(tx-13,ty+7);ctx.lineTo(tx,ty-15);ctx.lineTo(tx+13,ty+7);ctx.fill();
+        ctx.fillStyle="#fff6d8";ctx.beginPath();
+        ctx.moveTo(tx-5,ty-6);ctx.lineTo(tx,ty-15);ctx.lineTo(tx+5,ty-6);ctx.fill();
+      }else{
+        ctx.fillStyle="#886943";ctx.fillRect(tx-1,ty-2,3,7);
+        ctx.fillStyle=j%2?"#577d5b":"#76965d";
+        ctx.beginPath();ctx.moveTo(tx-7,ty);ctx.lineTo(tx,ty-16);ctx.lineTo(tx+7,ty);ctx.fill();
+      }
+    }
+  });
+
+  function trail(){
+    ctx.beginPath();
+    ctx.moveTo(...points[0]);
+    points.slice(1).forEach(([x,y],index)=>{
+      const [a,b]=points[index];
+      const bend=(index%2===0 ? -1 : 1)*(mobile ? 35 : 53);
+      ctx.quadraticCurveTo((a+x)/2+bend,(b+y)/2-bend*.38,x,y);
+    });
+  }
+  ctx.lineCap="round";
+  trail();ctx.strokeStyle="#4a73658c";ctx.lineWidth=7;ctx.stroke();
+  trail();ctx.strokeStyle="#fff5d6";ctx.lineWidth=4;ctx.setLineDash([6,9]);ctx.stroke();ctx.setLineDash([]);
+
+  points.forEach(([x,y],i)=>{
+    const dx = x+(mobile ? 27 : 52);
+    const dy = y-(mobile ? 46 : 58);
+    ctx.beginPath();
+    ctx.arc(dx,dy,mobile ? 16 : 21,0,Math.PI*2);
+    ctx.fillStyle="#ffffe9";
+    ctx.fill();
+    ctx.strokeStyle=dark[i];
+    ctx.lineWidth=2;
+    ctx.stroke();
+    ctx.fillStyle="#274a3e";
+    ctx.font=mobile ? "bold 18px system-ui" : "bold 24px system-ui";
+    ctx.textAlign="center";
+    ctx.textBaseline="middle";
+    ctx.fillText(landmarks[i],dx,dy+1);
+  });
+
+  const cx=w*(mobile?.18:.105),cy=h*(mobile?.11:.19);
+  ctx.save();ctx.translate(cx,cy);
+  ctx.strokeStyle="#3c6358";ctx.fillStyle="#f5ecceaa";ctx.lineWidth=2;
+  ctx.beginPath();ctx.arc(0,0,mobile?27:39,0,Math.PI*2);ctx.fill();ctx.stroke();
+  for(let i=0;i<4;i++){
+    ctx.rotate(Math.PI/2);
+    ctx.beginPath();ctx.moveTo(0,-29);ctx.lineTo(7,0);ctx.lineTo(0,8);ctx.lineTo(-7,0);ctx.closePath();
+    ctx.fillStyle=i%2?"#e8c285":"#385e52";ctx.fill();
+  }
+  ctx.fillStyle="#284b42";ctx.textAlign="center";ctx.font="bold 16px Georgia";ctx.fillText("N",0,mobile?-34:-49);
+  ctx.restore();
+}
+
+const app = document.querySelector("#app");
+const mobile = matchMedia("(max-width: 720px)");
+const positions = [[33,92],[68,80],[33,68],[68,56],[32,44],[67,32],[50,8],[42,20]];
+const papers = themes.flatMap(theme => theme.papers.map(([index,title,description]) => ({index,title,description,theme})));
+const initialRoute = location.hash;
+let visited;
+try { visited = new Set(JSON.parse(localStorage.getItem("ai-ontdekkaart-bezocht") || "[]")); }
+catch { visited = new Set(); }
+
+function home() {
+  app.innerHTML = `
+    <section class="hero"><div><div class="eyebrow">EXPEDITIE VOOR HBO-DOCENTEN</div><h1>Onderwijs van<br>de Toekomst</h1><p>Verken hoe AI het hbo verandert. Kies zelf een bestemming en vertaal de inzichten uit ${papers.length} onderzoeken naar je eigen onderwijs.</p></div>
+    <div class="counter">${visited.size} van ${themes.length} thema’s verkend</div></section>
+    <div class="forest-toolbar"><p>Kies een bestemming of pluk een boek voor een lesidee.</p><button class="motion-control" type="button" aria-pressed="false">Beweging pauzeren</button></div>
+    <section class="map" aria-label="Kaart met ${themes.length} onderzoeksthema’s"><div class="sea-motion" aria-hidden="true"></div><canvas aria-hidden="true"></canvas><div class="sky-motion" aria-hidden="true"><span class="cloud"></span><span class="cloud"></span><span class="cloud"></span></div>
+    ${themes.map((theme,i) => `<div class="book-tree" style="--x:${theme.x}%;--y:${theme.y}%;--mx:${positions[i][0]}%;--my:${positions[i][1]}%;--accent:${theme.color};--delay:${-i*.78}s">
+      <div class="tree-shadow" aria-hidden="true"></div>
+      <div class="tree-crown"><span class="tree-trunk" aria-hidden="true"></span><span class="leaves" aria-hidden="true"><i></i><i></i><i></i></span>
+      <button class="hanging-book" type="button" data-book="${i}" aria-label="Pluk een lesidee over ${theme.name}" aria-controls="book-note" aria-pressed="false"><span aria-hidden="true">${theme.icon}</span></button>
+      </div>
+      <span class="paper-flake" aria-hidden="true"></span><span class="paper-flake second" aria-hidden="true"></span>
+    </div>`).join("")}
+    ${themes.map((theme,i) => `<a class="pin" aria-describedby="hint-${theme.id}" href="#thema/${theme.id}" style="--x:${theme.x}%;--y:${theme.y}%;--mx:${positions[i][0]}%;--my:${positions[i][1]}%;--accent:${theme.color}"><span class="pin-icon" aria-hidden="true">${theme.icon}</span>${theme.name}${visited.has(theme.id) ? '<span class="seen" aria-label="Verkend">✓</span>' : ''}<span class="pin-hint" id="hint-${theme.id}">${expedition[theme.id].intro}</span></a>`).join("")}
+    </section>
+    <aside class="book-note" id="book-note" aria-live="polite" hidden></aside>
+    <section class="illustrated-steps"><h2>Van oefenen naar aantonen</h2><p class="intro">Kies een stap en ontdek hoe drie thema’s samenkomen in één les.</p><div class="step-controls" aria-label="Stappen in een les">${lenses.map(([label],i)=>`<button type="button" class="step" data-step="${i}" aria-pressed="${i===0}"><span>${i+1}</span> ${label}</button>`).join("")}</div><div class="step-content" id="step-content" aria-live="polite"></div></section><section class="below"><p><strong>Op zoek naar een specifiek onderzoek?</strong><br>Zoek op onderwerp, begrip of titel.</p><a class="button" href="#onderzoeken">Bekijk alle onderzoeken</a></section>`;
+  setupBookForest(app);
+  const steps = app.querySelectorAll(".step");
+  const stepContent = app.querySelector("#step-content");
+  function showStep(index) {
+    const [,description,id] = lenses[index];
+    stepContent.innerHTML = `<p>${description}</p><a href="#thema/${id}">Verken ${themes.find(t=>t.id===id).name.toLowerCase()}</a>`;
+    steps.forEach((button,i)=>button.setAttribute("aria-pressed",String(index===i)));
+  }
+  steps.forEach((button,i)=>button.addEventListener("click",()=>showStep(i)));
+  showStep(0);
+  drawMap(app.querySelector("canvas"),mobile.matches, themes.map((t,i) => mobile.matches ? positions[i] : [t.x,t.y]), themes.map(t=>t.icon));
+}
+
+let forestPaused = false;
+function setupBookForest(root) {
+  const map = root.querySelector(".map");
+  const motion = root.querySelector(".motion-control");
+  const preference = matchMedia("(prefers-reduced-motion: reduce)");
+  const books = root.querySelectorAll("[data-book]");
+  const note = root.querySelector("#book-note");
+  function paintMotion() {
+    map.classList.toggle("resting",forestPaused);
+    motion.setAttribute("aria-pressed",String(forestPaused));
+    motion.textContent=forestPaused ? "Beweging hervatten" : "Beweging pauzeren";
+  }
+  motion.hidden=preference.matches;
+  paintMotion();
+  motion.addEventListener("click",()=>{ forestPaused=!forestPaused; paintMotion(); });
+  books.forEach((book,index)=>book.addEventListener("click",()=>{
+    const theme=themes[index];
+    books.forEach((other,i)=>other.setAttribute("aria-pressed",String(i===index)));
+    note.hidden=false;
+    note.innerHTML=`<div><p class="note-label">Lesidee uit het boek · ${theme.name}</p><p>${expedition[theme.id].actions[0]}</p></div><a class="button" href="#thema/${theme.id}">Verken dit thema</a>`;
+    note.scrollIntoView({block:"nearest",behavior:preference.matches?"auto":"smooth"});
+    note.querySelector("a").focus({preventScroll:true});
+  }));
+}
+
+function themePage(theme, selected) {
+  visited.add(theme.id);
+  try { localStorage.setItem("ai-ontdekkaart-bezocht", JSON.stringify([...visited])); } catch {}
+  const lesson = expedition[theme.id];
+  const options = [...lesson.options];
+  const order = [0,1,2];
+  const offset = themes.indexOf(theme)%3;
+  const orderedOptions = order.map(i=>options[(i+offset)%3]);
+  app.innerHTML = `<article class="page" style="--accent:${theme.color}">
+    <a class="crumb" href="#kaart">Terug naar de kaart</a>
+    <header class="title"><span class="badge" aria-hidden="true">${theme.icon}</span><h1>${theme.name}</h1><p>${theme.question}</p></header>
+    <div class="cards"><section class="card"><h2>Wat betekent dit?</h2><p>${theme.core}</p></section>
+    <section class="card"><h2>Waarom is dit belangrijk?</h2><p>${lesson.why}</p></section></div>
+    <section class="findings"><h2>Wat hebben de studenten ontdekt?</h2><div class="findings-grid">
+    ${lesson.findings.map(([label,body,index])=>{ const paper=papers.find(p=>p.index===index); return `<article class="card finding"><h3>${label}</h3><p>${body}</p><a href="#thema/${paper.theme.id}/${index}">${paper.title}</a></article>`; }).join("")}
+    </div></section>
+    <section class="notes"><h3>Hoe hangen de bevindingen samen?</h3><p>${lesson.tension}</p><p>${theme.caveat}</p></section>
+    <section class="card practice"><h2>Hoe ziet dit eruit in de praktijk?</h2><p>${theme.example}</p></section>
+    <section class="card practice"><h2>Wat kan ik als docent hiermee?</h2><ol class="actions">${lesson.actions.map(action=>`<li>${action}</li>`).join("")}</ol></section>
+    <section class="exercise"><h2>Wat zou jij doen?</h2><p>${lesson.scenario}</p><div class="options" aria-label="Kies een aanpak">${orderedOptions.map(([label],i)=>`<button type="button" data-choice="${i}" aria-pressed="false">${label}</button>`).join("")}</div><p class="feedback" aria-live="polite"></p></section>
+    <details class="practice"><summary>Reflectievraag voor je eigen onderwijs</summary><p class="body">${lesson.reflection}</p></details>
+    <section class="studies"><h2>Ontdek meer</h2>
+    <details><summary>Begrip uitgelegd · ${theme.term[0]}</summary><p class="body">${theme.term[1]}</p></details>
+    ${theme.papers.map(([index,title,description]) => `<details id="onderzoek-${index}" ${String(index)===selected ? "open" : ""}><summary>${title}</summary><div class="body"><p>${description}</p><p class="original">Bron: ${sources[index][0]}</p></div></details>`).join("")}
+    </section>
+    <section class="related"><h2>Verken verder</h2><div class="chips">${theme.related.map(id=>`<a href="#thema/${id}">${themes.find(t=>t.id===id).name}</a>`).join("")}</div></section>
+    </article>`;
+  const choices = app.querySelectorAll("[data-choice]");
+  choices.forEach((button,i)=>button.addEventListener("click",()=>{
+    choices.forEach((option,index)=>option.setAttribute("aria-pressed",String(i===index)));
+    app.querySelector(".feedback").textContent=orderedOptions[i][1];
+  }));
+}
+
+
+
+function catalogue() {
+  app.innerHTML = `<section class="page"><a class="crumb" href="#kaart">Terug naar de kaart</a><header class="title"><h1>Onderzoeksbibliotheek</h1><p>Doorzoek de ${papers.length} onderzoeken. Lees de samenvatting of open het oorspronkelijke document.</p></header>
+    <label for="search" class="intro" style="display:block">Zoek in de onderzoeken</label>
+    <input class="search" id="search" type="search" placeholder="Bijvoorbeeld: plagiaat, feedback of GPT-NL">
+    <p id="count" role="status"></p><div id="results"></div></section>`;
+  const search = document.querySelector("#search");
+  function filter() {
+    const words = search.value.toLocaleLowerCase("nl").trim().split(/\s+/);
+    const matches = papers.filter(p => words.every(word => [p.title,p.description,p.theme.name,sources[p.index][0]].join(" ").toLocaleLowerCase("nl").includes(word)));
+    document.querySelector("#count").textContent = matches.length === 1 ? "1 onderzoek" : `${matches.length} onderzoeken`;
+    document.querySelector("#results").innerHTML = matches.map(p=>`<article class="result"><small>${p.theme.name}</small><a href="#thema/${p.theme.id}/${p.index}">${p.title}</a><small class="source">Bron: ${sources[p.index][0]}</small></article>`).join("");
+  }
+  search.addEventListener("input",filter);
+  filter();
+}
+
+function route(moveFocus = false) {
+  const [view,id,selected] = location.hash.slice(1).split("/");
+  const theme = view === "thema" && themes.find(t=>t.id===id);
+  if (theme) themePage(theme, selected);
+  else if (view === "onderzoeken") catalogue();
+  else home();
+  document.title = theme ? `${theme.name} · Expeditie Onderwijs` : view === "onderzoeken" ? "Bibliotheek · Expeditie Onderwijs" : "Expeditie · Onderwijs van de Toekomst";
+  document.querySelectorAll("nav a").forEach(a => {
+    const active = a.hash === (view === "onderzoeken" ? "#onderzoeken" : theme ? "" : "#kaart");
+    if (active) a.setAttribute("aria-current","page");
+    else a.removeAttribute("aria-current");
+  });
+  const selectedPaper = theme && document.getElementById(`onderzoek-${selected}`);
+  if (selectedPaper) { selectedPaper.scrollIntoView(); if (moveFocus) selectedPaper.querySelector("summary").focus({preventScroll:true}); }
+  else if (moveFocus) { scrollTo(0,0); const heading = app.querySelector("h1"); heading.tabIndex = -1; heading.focus({preventScroll:true}); }
+}
+
+document.querySelector(".skip").addEventListener("click",event=>{ event.preventDefault(); app.focus(); });
+addEventListener("hashchange",()=>route(true));
+mobile.addEventListener("change",()=>{ if (app.querySelector("canvas")) home(); });
+route(Boolean(initialRoute));
+</script>
+</body>
+</html>
